@@ -107,6 +107,21 @@ const has = (list, action, re) => list.some((a) => a.action === action && (!re |
   await db.schema.renameTable('audit_log_x', 'audit_log');
   ok("audit jadvali ishlamasa ham mahsulot qo'shiladi (amal to'xtamaydi)", r.s === 201);
 
+  // ---- Tarix oyiga bir marta tozalanadi: 30 kundan eskilari o'chadi ----
+  const { purgeOld } = require('../src/audit'), DAY = 86400000, sid = A.shop.id;
+  const mk = (days, summary) => db('audit_log').insert({ shop_id: sid, action: 'x.test', entity: 'settings', summary, created_at: Date.now() - days * DAY });
+  await mk(45, 'eski-45'); await mk(31, 'eski-31'); await mk(29, 'yangi-29'); await mk(1, 'yangi-1');
+  const del = await purgeOld();
+  const left = (await db('audit_log').where({ action: 'x.test' })).map((r) => r.summary).sort();
+  ok("30 kundan eski yozuvlar (45 va 31 kunlik) o'chdi, 29 va 1 kunlik qoldi", del >= 2 && left.join() === 'yangi-1,yangi-29');
+  await mk(60, 'eski-60');
+  const rr = await require('../src/reminders').run();
+  ok("kunlik xizmat vazifasi (cron) ham eski tarixni tozalaydi", rr.purged >= 1 && !(await db('audit_log').where({ summary: 'eski-60' }).first()));
+  process.env.AUDIT_RETENTION_DAYS = '0'; await mk(500, 'cheksiz');
+  ok("AUDIT_RETENTION_DAYS=0 bo'lsa hech narsa o'chirilmaydi", (await purgeOld()) === 0 && !!(await db('audit_log').where({ summary: 'cheksiz' }).first()));
+  delete process.env.AUDIT_RETENTION_DAYS;
+  await db('audit_log').where({ action: 'x.test' }).del();
+
   // ---- Hisob o'chsa tarix ham o'chadi ----
   await call('POST', '/api/auth/delete-account', A2.token, { password: 'secret2' });
   ok("hisob o'chirilganda tarixi ham o'chadi", (await db('audit_log').count({ c: '*' }).first()).c == 0);

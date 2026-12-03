@@ -3,7 +3,15 @@
 const { db } = require('./db');
 const { now } = require('./util');
 
-const RETENTION_DAYS = () => (process.env.AUDIT_RETENTION_DAYS === undefined || process.env.AUDIT_RETENTION_DAYS === '' ? 365 : +process.env.AUDIT_RETENTION_DAYS);
+// Tarix faqat oxirgi 30 kun saqlanadi (AUDIT_RETENTION_DAYS bilan o'zgartiriladi, 0 = hech qachon o'chirmaslik)
+const RETENTION_DAYS = () => (process.env.AUDIT_RETENTION_DAYS === undefined || process.env.AUDIT_RETENTION_DAYS === '' ? 30 : +process.env.AUDIT_RETENTION_DAYS);
+
+// Muddati o'tgan yozuvlarni o'chiradi. Har kuni cron (src/reminders.js) chaqiradi; qo'shimcha ravishda yozuv qo'shilganda ham ba'zan.
+async function purgeOld() {
+  const days = RETENTION_DAYS();
+  if (!(days > 0)) return 0;
+  return db('audit_log').where('created_at', '<', now() - days * 86400000).del();
+}
 
 // req.user dan kontekst: kim va qaysi IP dan
 const who = (req) => ({ shopId: req.user.shopId, userId: req.user.id, userName: req.user.name, ip: req.ip });
@@ -16,8 +24,7 @@ async function audit(ctx, { action, entity, entityId = null, summary, data = nul
       action, entity, entity_id: entityId, summary: String(summary).slice(0, 300),
       data: data ? JSON.stringify(data).slice(0, 4000) : null, ip: ctx.ip ? String(ctx.ip).slice(0, 64) : null, created_at: now(),
     });
-    const days = RETENTION_DAYS();
-    if (days > 0 && Math.random() < 0.01) await db('audit_log').where('created_at', '<', now() - days * 86400000).del();
+    if (Math.random() < 0.01) await purgeOld();
   } catch (e) { console.error('[audit]', e.message); }
 }
 
@@ -36,4 +43,4 @@ const fmtChanges = (ch, labels) => Object.entries(ch).map(([k, [a, b]]) => `${la
 
 const maskPhone = (p) => { const s = String(p || '').replace(/\D/g, ''); return s.length > 4 ? '+' + s.slice(0, 3) + ' ** *** ** ' + s.slice(-2) : '***'; };
 
-module.exports = { audit, who, changes, fmtChanges, maskPhone };
+module.exports = { audit, who, changes, fmtChanges, maskPhone, purgeOld };

@@ -87,7 +87,7 @@ async function login(c, ph, pw) { await until(() => c.$('#ph'), 'login oynasi');
   const did = A.ev('D.debts[0].id'); A.ev('close()'); A.ev(`payM(${did})`); await until(() => A.$('#pa'), 'to\'lov oynasi'); A.set('pa', '4000'); A.ev(`doPay(${did})`);
   await until(() => A.ev('D.debts[0].amount') === 6000, 'qisman to\'lov'); ok('qarz to\'lovi ishladi', true);
 
-  A.ev("go('me')"); ok('admin profilida Xodimlar va Xarajatlar bor', /Xodimlar/.test(A.$('#v').innerHTML) && /Xarajatlar/.test(A.$('#v').innerHTML));
+  A.ev("go('me')"); ok('admin profilida Xodimlar bor; Xarajatlar, Tarif va "Jami olingan tovar"/"Olingan sof foyda" kartalari yo\'q', /Xodimlar/.test(A.$('#v').innerHTML) && !/Xarajatlar|Tarif \/ Premium|Jami olingan tovar|Olingan sof foyda/.test(A.$('#v').innerHTML) && /Ombordagi summa/.test(A.$('#v').innerHTML));
   A.ev("sub='chart';go('home');sub='chart';render()"); ok('grafik ishlaydi (xatosiz)', /Kirim/.test(A.$('#v').innerHTML));
   A.ev("sub='rank';render()"); ok('reyting ishlaydi', /Gilam 2x3/.test(A.$('#v').innerHTML));
 

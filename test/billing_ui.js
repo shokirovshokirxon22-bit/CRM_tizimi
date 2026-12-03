@@ -64,7 +64,7 @@ const seed = (w) => { w.open = () => null; };
 
   /* ---------- Profil ---------- */
   A.ev("tab='me';render()");
-  ok('admin profilida "Tarif / Premium" bo\'limi bor', /Tarif \/ Premium/.test(A.$('#v').textContent));
+  ok('profilda "Tarif / Premium", "Xarajatlar" va statistika kartalari yo\'q', !/Tarif \/ Premium|Xarajatlar|Jami olingan tovar|Olingan sof foyda/.test(A.$('#v').textContent) && /Ombordagi summa/.test(A.$('#v').textContent));
   ok('profilda holat satri: Sinov muddati: 30 kun qoldi', /Sinov muddati: 30 kun qoldi/.test(A.$('#v').textContent));
   ok('sinov davrida banner yo\'q', !A.$('.sbn'));
   A.ev('PM=true;planV()');
@@ -182,8 +182,8 @@ const seed = (w) => { w.open = () => null; };
 
   /* ---------- Rus tiliga tarjima ---------- */
   C.ev("setLang('ru')"); C.ev("tab='me';render()");
-  await until(() => /Тариф \/ Премиум/.test(C.$('#v').textContent), 'profil ruscha');
-  ok('profil ruscha: "Тариф / Премиум"', true);
+  await until(() => /Сумма на складе/.test(C.$('#v').textContent) && /Сотрудники/.test(C.$('#v').textContent), 'profil ruscha');
+  ok('profil ruscha: "Сумма на складе", "Сотрудники"', true);
   C.ev("SUB.state='expired';payWall()");
   await until(() => /Срок подписки истёк/.test(C.$('#app').textContent), 'to\'lov oynasi ruscha');
   ok('to\'lov oynasi ruscha: "Срок подписки истёк", "Проверить снова"', /Проверить снова/.test(C.$('#app').textContent) && /Выйти|Chiqish|Выход/.test(C.$('#app').textContent));

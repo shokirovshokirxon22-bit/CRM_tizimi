@@ -89,7 +89,7 @@ async function login(c, ph, pw) { await until(() => c.$('#ph'), 'login oynasi');
   // Profil bo'limidagi oynalarda ✕ (chiqish) tugmasi
   A.ev("go('me')"); await until(() => A.$('.mi'), 'profil menyusi');
   const menu = [...A.w.document.querySelectorAll('.mi')];
-  const items = ['Xodimlar', 'Xavfsizlik', 'Sozlamalar', 'Ilova haqida', 'Excelga yuklash', 'Xarajatlar', 'Faoliyat tarixi'];
+  const items = ['Xodimlar', 'Xavfsizlik', 'Sozlamalar', 'Ilova haqida', 'Excelga yuklash', 'Faoliyat tarixi'];
   for (const nmI of items) {
     const b = [...A.w.document.querySelectorAll('.mi')].find((x) => x.textContent.includes(nmI));
     ok(`profil menyusida "${nmI}" bor`, !!b);

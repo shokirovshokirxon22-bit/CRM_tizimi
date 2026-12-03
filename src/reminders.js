@@ -1,10 +1,11 @@
-// Obuna tugashiga 5 va 1 kun qolganda adminga SMS eslatma. Har bir (do'kon, bosqich, tugash sanasi) uchun faqat bir marta yuboriladi.
+// Kunlik xizmat vazifalari: (1) obuna tugashiga 5 va 1 kun qolganda adminga SMS eslatma, (2) eski faoliyat tarixini tozalash. Har bir (do'kon, bosqich, tugash sanasi) uchun faqat bir marta yuboriladi.
 // Chaqiriladi: Vercel Cron -> GET /api/billing/cron  yoki oddiy serverda har 6 soatda (src/server.js).
 // Eslatma: SMS matni Eskiz'da oldindan tasdiqlangan shablonga mos bo'lishi kerak (REMIND_SMS_TEMPLATE). O'chirish: REMIND_SMS=0.
 const { db } = require('./db');
 const billing = require('./billing');
 const { sendSms } = require('./sms');
 const { now, userPhone } = require('./util');
+const { purgeOld } = require('./audit');
 
 const template = () => process.env.REMIND_SMS_TEMPLATE || "Mizan: obunangiz {days} kundan keyin tugaydi. Uzilishsiz ishlash uchun ilovada Profil > Tarif bo'limidan to'lang.";
 
@@ -27,7 +28,9 @@ async function run() {
   }
   // Hech qachon to'lanmagan eski buyurtmalarni tozalash (Payme tranzaksiyasi bor buyurtmalarga tegilmaydi)
   const cleaned = await db('orders').where({ state: 'new' }).where('created_at', '<', t - 7 * billing.DAY).whereNotIn('id', db('payme_tx').select('order_id')).del();
-  return { sent, cleaned };
+  // Faoliyat tarixi: bir oydan eski yozuvlar o'chiriladi
+  const purged = await purgeOld();
+  return { sent, cleaned, purged };
 }
 
 // Oddiy (Vercel bo'lmagan) serverda vaqti-vaqti bilan ishga tushirish
