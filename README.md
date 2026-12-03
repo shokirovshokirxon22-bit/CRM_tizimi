@@ -159,6 +159,8 @@ Cheklov: Vercel so'rov hajmi ~4.5 MB, shuning uchun juda katta eski zaxirani ko'
 - Shu sababli server `PAY_HIDDEN_PLATFORMS` (default `ios`) ro'yxatidagi platformalarda to'lov tugmalarini yashiradi va to'lov yaratishni rad etadi. Ilova `Capacitor.getPlatform()` orqali platformani o'zi aniqlaydi. Android uchun ham yashirmoqchi bo'lsangiz: `PAY_HIDDEN_PLATFORMS=ios,android`.
 - To'lov sahifasi Capacitor `@capacitor/browser` plagini bo'lsa ilova ichidagi brauzerda, bo'lmasa tashqi brauzerda ochiladi. Ilova to'lov holatini o'zi tekshirib turadi, foydalanuvchi qaytgach hisob ochiq bo'ladi.
 
+**Ilovani yuklash tugmalari.** Profil → «📲 Ilovani yuklash» (iOS va Android). Ilova do'konga chiqqach Vercel'da `IOS_APP_URL` va `ANDROID_APP_URL` ga to'liq havolani qo'ying (kodni o'zgartirish yoki qayta yuklash shart emas). Bo'sh bo'lsa tugma «Ilova tez orada chiqadi» deydi. Ilovaning o'zida bu tugma ko'rinmaydi.
+
 **Qo'shimcha eslatmalar**
 - Soliq cheki (fiskalizatsiya): Payme uchun `PAYME_IKPU` va `PAYME_PACKAGE_CODE` ni to'ldirsangiz chek tavsifi avtomatik yuboriladi. Kodlarni va soliq tartibini buxgalteringiz/Payme bilan aniqlang.
 - Payme'dan to'lov qaytarilsa (refund), tegishli obuna kunlari ham ayriladi (umrbod bo'lsa bekor bo'ladi).

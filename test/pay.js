@@ -263,6 +263,7 @@ async function clickFull(oid, amount) {
   ok('Click: 3 ta parallel to\'lov urinishi: faqat bittasi Complete bo\'ladi', cs.filter((x) => x.complete && x.complete.error === 0).length <= 1);
   ok('Click: parallel urinishlardan keyin obuna ortiqcha berilmadi (60 kundan oshmaydi)', (await subOf(U.shopId)).daysLeft <= 60);
 
+  ok("PUBLIC_PAY o'chiq bo'lsa ommaviy (ID bo'yicha) to'lov yo'llari yopiq (kirish talab qilinadi, ma'lumot chiqmaydi)", await (async () => { const r = await call('POST', '/api/billing/public/lookup', null, { id: U.loginId }); return [401, 404].includes(r.s) && !(r.j && r.j.name); })());
   // to'lov tizimlari sozlanmagan bo'lsa
   for (const k of ['PAYME_MERCHANT_ID', 'CLICK_SERVICE_ID']) delete process.env[k];
   r = await call('GET', '/api/billing/plans', U.token);

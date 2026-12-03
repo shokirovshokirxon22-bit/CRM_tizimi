@@ -39,7 +39,11 @@ function createApp() {
  
   // Ochiq to'lov yo'llari (login oynasidan ID bo'yicha): qattiq limit
   const payLim = rateLimit({ windowMs: 15 * 60 * 1000, limit: +process.env.PAY_RATE_LIMIT || 40, standardHeaders: true, legacyHeaders: false, message: { error: "Juda ko'p urinish. Birozdan keyin qayta urinib ko'ring" } });
-  app.use('/api/billing/public', payLim, billingRoutes.pub);
+  // Login oynasidan ID bo'yicha ommaviy to'lash hozir interfeysda yo'q, shuning uchun default o'chiq (kerak bo'lsa PUBLIC_PAY=1)
+  if (process.env.PUBLIC_PAY === '1') app.use('/api/billing/public', payLim, billingRoutes.pub);
+  // Ilovani yuklash havolalari (App Store / Google Play): ilova chiqqach shu env larni to'ldirasiz, kodni o'zgartirish shart emas
+  const httpUrl = (v) => { try { const u = new URL(String(v || '')); return /^https?:$/.test(u.protocol) ? u.toString() : ''; } catch { return ''; } };
+  app.get('/api/app-links', (req, res) => res.set('Cache-Control', 'no-store').json({ ios: httpUrl(process.env.IOS_APP_URL), android: httpUrl(process.env.ANDROID_APP_URL) }));
   app.get('/api/billing/cron', billingRoutes.cron);
   // To'lov tizimlarining serverga so'rovlari (JWT emas, o'zining imzo/parol tekshiruvi bor). Click form-urlencoded yuboradi.
   app.use('/api/pay/payme', require('./pay/payme').handler);

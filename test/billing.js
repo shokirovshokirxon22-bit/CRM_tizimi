@@ -3,7 +3,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ombor-b-'));
 process.env.SQLITE_FILE = path.join(tmp, 't.db');
 Object.assign(process.env, {
   JWT_SECRET: 'test-secret', AUTH_RATE_LIMIT: '1000', SMS_RATE_LIMIT: '1000', SMS_PROVIDER: 'memory', SMS_DAILY_LIMIT: '0', PAY_RATE_LIMIT: '1000',
-  SUPER_KEY: 'super-test-key', CRON_SECRET: 'cron-test', PUBLIC_URL: 'https://mizan.test',
+  SUPER_KEY: 'super-test-key', CRON_SECRET: 'cron-test', PUBLIC_URL: 'https://mizan.test', PUBLIC_PAY: '1',
   PAYME_MERCHANT_ID: 'merchant123', PAYME_KEY: 'payme-secret', CLICK_SERVICE_ID: '777', CLICK_MERCHANT_ID: '888', CLICK_SECRET_KEY: 'click-secret',
 });
 if (process.env.TEST_DATABASE_URL) process.env.DATABASE_URL = process.env.TEST_DATABASE_URL; else delete process.env.DATABASE_URL;
@@ -238,6 +238,17 @@ async function clickPay(orderId, amount, tid) {
   ok('o\'sha ikkitasi parallel to\'lasa ham ikkalasi qabul qilinadi', paidAll.every((x) => x.complete && x.complete.error === 0));
   ok('jami sotilgan umrbod: aniq 5 ta (limitdan oshmadi)', (await sup('GET', '/summary')).j.lifetimeSold === 5 && Number((await db('orders').where({ kind: 'lifetime', state: 'paid' }).count({ c: '*' }).first()).c) === 5);
   ok('endi umrbod tarif yo\'qoldi', !(await call('GET', '/api/billing/plans', P[0].token)).j.plans.some((p) => p.code === 'life'));
+
+  /* ---------- Ilovani yuklash havolalari ---------- */
+  r = await call('GET', '/api/app-links');
+  ok("ilova havolalari sozlanmagan bo'lsa bo'sh qaytadi (ochiq yo'l, kirish shart emas)", r.s === 200 && r.j.ios === '' && r.j.android === '');
+  process.env.IOS_APP_URL = 'https://apps.apple.com/app/id123'; process.env.ANDROID_APP_URL = 'javascript:alert(1)';
+  r = await call('GET', '/api/app-links');
+  ok("iOS havolasi qaytadi, xavfli (javascript:) havola filtrlanadi", r.j.ios === 'https://apps.apple.com/app/id123' && r.j.android === '');
+  process.env.ANDROID_APP_URL = 'https://play.google.com/store/apps/details?id=uz.mizan';
+  r = await call('GET', '/api/app-links');
+  ok("Android havolasi ham qaytadi", r.j.android === 'https://play.google.com/store/apps/details?id=uz.mizan');
+  delete process.env.IOS_APP_URL; delete process.env.ANDROID_APP_URL;
 
   /* ---------- SUPER_KEY ni taxmin qilishdan himoya ---------- */
   let last = 0; for (let i = 0; i < 30; i++) last = (await call('GET', '/api/super/billing/summary', null, null, { 'x-super-key': 'taxmin' + i })).s;

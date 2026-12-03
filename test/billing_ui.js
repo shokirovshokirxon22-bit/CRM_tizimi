@@ -3,7 +3,7 @@ const os = require('os'), path = require('path'), fs = require('fs'), assert = r
 const { JSDOM } = require('jsdom');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ombor-bui-'));
 process.env.SQLITE_FILE = path.join(tmp, 't.db'); process.env.JWT_SECRET = 't'; process.env.SUPER_KEY = 'sk'; process.env.AUTH_RATE_LIMIT = '1000'; process.env.SMS_RATE_LIMIT = '1000'; process.env.SMS_PROVIDER = 'memory'; process.env.PAY_RATE_LIMIT = '1000';
-Object.assign(process.env, { PAYME_MERCHANT_ID: 'm1', PAYME_KEY: 'pk', CLICK_SERVICE_ID: '777', CLICK_MERCHANT_ID: '888', CLICK_SECRET_KEY: 'click-secret' });
+Object.assign(process.env, { PUBLIC_PAY: '1', PAYME_MERCHANT_ID: 'm1', PAYME_KEY: 'pk', CLICK_SERVICE_ID: '777', CLICK_MERCHANT_ID: '888', CLICK_SECRET_KEY: 'click-secret' });
 const crypto = require('crypto'); const md5 = (s) => crypto.createHash('md5').update(s).digest('hex');
 const { createApp } = require('../src/app'); const { migrate, db } = require('../src/db');
 
@@ -50,7 +50,7 @@ async function clickPay(orderId, amount) {
   const c = { ...q, action: '1', merchant_prepare_id: String(rp.merchant_prepare_id) }; c.sign_string = md5(q.click_trans_id + '777click-secret' + q.merchant_trans_id + c.merchant_prepare_id + q.amount + '1' + q.sign_time);
   return post('complete', c);
 }
-const seed = (w) => { w.open = () => null; };
+const seed = (w) => { w.__opened = []; w.open = (u) => { w.__opened.push(u); return null; }; };
 
 (async () => {
   await migrate();
@@ -135,6 +135,23 @@ const seed = (w) => { w.open = () => null; };
   ok('to\'lovlar tarixi ko\'rinadi', /99 000 so'm/.test(A.$('#plb').textContent));
   A.ev('close()');
 
+  /* ---------- Ilovani yuklash (profil) ---------- */
+  A.ev("tab='me';render()");
+  ok('profilda "Ilovani yuklash" bandi bor', /Ilovani yuklash/.test(A.$('#v').textContent));
+  A.ev('PM=true;appV()');
+  await until(() => A.$('#md') && /iOS uchun yuklash/.test(A.$('#md').textContent), 'ilovani yuklash oynasi');
+  ok('ikkita tugma: iOS va Android', /Android uchun yuklash/.test(A.$('#md').textContent) && A.w.document.querySelectorAll('#md button.bt').length === 2);
+  const opened0 = A.w.__opened.length, hasToast = (re) => [...A.w.document.querySelectorAll('.toast')].some((t) => re.test(t.textContent));
+  A.ev("appGo('ios')"); await until(() => hasToast(/tez orada/), 'tez orada xabari');
+  ok('havola hali yo\'q: "Ilova tez orada chiqadi" xabari, hech narsa ochilmaydi', A.w.__opened.length === opened0);
+  process.env.IOS_APP_URL = 'https://apps.apple.com/app/id1'; process.env.ANDROID_APP_URL = 'https://play.google.com/store/apps/details?id=uz.mizan';
+  A.ev("appGo('ios')"); await until(() => A.w.__opened.length === opened0 + 1, 'iOS havolasi ochildi');
+  ok('havola berilgach iOS tugmasi App Store manzilini ochadi', A.w.__opened[opened0] === 'https://apps.apple.com/app/id1');
+  A.ev("appGo('android')"); await until(() => A.w.__opened.length === opened0 + 2, 'Android havolasi ochildi');
+  ok('Android tugmasi Google Play manzilini ochadi', A.w.__opened[opened0 + 1] === 'https://play.google.com/store/apps/details?id=uz.mizan');
+  delete process.env.IOS_APP_URL; delete process.env.ANDROID_APP_URL;
+  A.ev('close()');
+
   /* ---------- Xodim bloklangan oynasi ---------- */
   await setUntil(Date.now() - 1000);
   const B = await open(seed);
@@ -148,7 +165,7 @@ const seed = (w) => { w.open = () => null; };
   /* ---------- Login oynasidan ID bo'yicha to'lash ---------- */
   const C = await open(seed);
   await until(() => C.$('#ph'), 'login oynasi');
-  ok('login oynasida "Obuna uchun to\'lov" tugmasi bor', /Obuna uchun to'lov/.test(C.$('#app').textContent));
+  ok('login oynasida to\'lov tugmasi yo\'q', !/Obuna uchun to'lov/.test(C.$('#app').textContent) && /Parolni unutdingizmi/.test(C.$('#app').textContent));
   C.ev('payIdV()');
   C.set('pid', '12'); C.ev('payIdGo()');
   ok('qisqa ID rad etiladi', /6 xonali ID kiriting/.test(C.$('#er2').textContent));
