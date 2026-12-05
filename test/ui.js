@@ -87,7 +87,7 @@ async function login(c, ph, pw) { await until(() => c.$('#ph'), 'login oynasi');
   const did = A.ev('D.debts[0].id'); A.ev('close()'); A.ev(`payM(${did})`); await until(() => A.$('#pa'), 'to\'lov oynasi'); A.set('pa', '4000'); A.ev(`doPay(${did})`);
   await until(() => A.ev('D.debts[0].amount') === 6000, 'qisman to\'lov'); ok('qarz to\'lovi ishladi', true);
 
-  A.ev("go('me')"); ok('admin profilida Xodimlar bor; Xarajatlar, Tarif va "Jami olingan tovar"/"Olingan sof foyda" kartalari yo\'q', /Xodimlar/.test(A.$('#v').innerHTML) && !/Xarajatlar|Tarif \/ Premium|Jami olingan tovar|Olingan sof foyda/.test(A.$('#v').innerHTML) && /Ombordagi summa/.test(A.$('#v').innerHTML) && /Ilovani yuklash/.test(A.$('#v').innerHTML));
+  A.ev("go('me')"); ok('admin profilida Xodimlar va Tarif / Premium bor; Xarajatlar va "Jami olingan tovar"/"Olingan sof foyda" kartalari yo\'q', /Xodimlar/.test(A.$('#v').innerHTML) && /Tarif \/ Premium/.test(A.$('#v').innerHTML) && !/Xarajatlar|Jami olingan tovar|Olingan sof foyda/.test(A.$('#v').innerHTML) && /Ombordagi summa/.test(A.$('#v').innerHTML) && /Ilovani yuklash/.test(A.$('#v').innerHTML));
   A.ev("sub='chart';go('home');sub='chart';render()"); ok('grafik ishlaydi (xatosiz)', /Kirim/.test(A.$('#v').innerHTML));
   A.ev("sub='rank';render()"); ok('reyting ishlaydi', /Gilam 2x3/.test(A.$('#v').innerHTML));
 
@@ -108,7 +108,7 @@ async function login(c, ph, pw) { await until(() => c.$('#ph'), 'login oynasi');
   ok('sotuvchi chekida foyda va tannarx yo\'q', !/foyda/i.test(S.$('#md').innerHTML) && S.ev('D.sales[0].items[0].cost===undefined'));
   S.ev('close()'); S.ev("go('me')");
   ok('sotuvchi profilida o\'z ID si ko\'rinadi', new RegExp('ID: ' + sellerId).test(S.$('#v').innerHTML));
-  ok('sotuvchi profilida Xodimlar/Xarajatlar/Excel yo\'q, lekin "Ilovani yuklash" bor', !/Xodimlar|Xarajatlar|Excel/.test(S.$('#v').innerHTML) && /SOTUVCHI/.test(S.$('#v').innerHTML) && /Ilovani yuklash/.test(S.$('#v').innerHTML));
+  ok('sotuvchi profilida Xodimlar/Xarajatlar/Excel/Tarif yo\'q, lekin "Ilovani yuklash" bor', !/Xodimlar|Xarajatlar|Excel|Tarif \/ Premium/.test(S.$('#v').innerHTML) && /SOTUVCHI/.test(S.$('#v').innerHTML) && /Ilovani yuklash/.test(S.$('#v').innerHTML));
   ok('sotuvchi faqat o\'z sotuvlarini ko\'radi', S.ev('D.sales.length') === 1);
   ok('sotuvchiga xarajat/tovar tarixi yuklanmaydi', S.ev('D.exp.length') === 0 && S.ev('D.buys.length') === 0);
   // qarzdorlar: ruxsat bor (default)

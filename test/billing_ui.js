@@ -64,7 +64,7 @@ const seed = (w) => { w.__opened = []; w.open = (u) => { w.__opened.push(u); ret
 
   /* ---------- Profil ---------- */
   A.ev("tab='me';render()");
-  ok('profilda "Tarif / Premium", "Xarajatlar" va statistika kartalari yo\'q', !/Tarif \/ Premium|Xarajatlar|Jami olingan tovar|Olingan sof foyda/.test(A.$('#v').textContent) && /Ombordagi summa/.test(A.$('#v').textContent));
+  ok('admin profilida "Tarif / Premium" bor; "Xarajatlar" va statistika kartalari yo\'q', /Tarif \/ Premium/.test(A.$('#v').textContent) && !/Xarajatlar|Jami olingan tovar|Olingan sof foyda/.test(A.$('#v').textContent) && /Ombordagi summa/.test(A.$('#v').textContent));
   ok('profilda holat satri: Sinov muddati: 30 kun qoldi', /Sinov muddati: 30 kun qoldi/.test(A.$('#v').textContent));
   ok('sinov davrida banner yo\'q', !A.$('.sbn'));
   A.ev('PM=true;planV()');
@@ -165,7 +165,7 @@ const seed = (w) => { w.__opened = []; w.open = (u) => { w.__opened.push(u); ret
   /* ---------- Login oynasidan ID bo'yicha to'lash ---------- */
   const C = await open(seed);
   await until(() => C.$('#ph'), 'login oynasi');
-  ok('login oynasida to\'lov tugmasi yo\'q', !/Obuna uchun to'lov/.test(C.$('#app').textContent) && /Parolni unutdingizmi/.test(C.$('#app').textContent));
+  ok('login oynasida "Obuna uchun to\'lov" tugmasi bor', /Obuna uchun to'lov/.test(C.$('#app').textContent) && /Parolni unutdingizmi/.test(C.$('#app').textContent));
   C.ev('payIdV()');
   C.set('pid', '12'); C.ev('payIdGo()');
   ok('qisqa ID rad etiladi', /6 xonali ID kiriting/.test(C.$('#er2').textContent));

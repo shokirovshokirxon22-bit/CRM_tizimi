@@ -3,7 +3,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ombor-p-'));
 process.env.SQLITE_FILE = path.join(tmp, 't.db');
 Object.assign(process.env, {
   JWT_SECRET: 'test-secret', AUTH_RATE_LIMIT: '1000', SMS_RATE_LIMIT: '1000', SMS_PROVIDER: 'memory', SMS_DAILY_LIMIT: '0', PAY_RATE_LIMIT: '1000',
-  SUPER_KEY: 'super-test-key', CRON_SECRET: 'cron-test', PUBLIC_URL: 'https://mizan.test',
+  SUPER_KEY: 'super-test-key', CRON_SECRET: 'cron-test', PUBLIC_URL: 'https://mizan.test', PUBLIC_PAY: '0',
   PAYME_MERCHANT_ID: 'merchant123', PAYME_KEY: 'payme-secret', CLICK_SERVICE_ID: '777', CLICK_MERCHANT_ID: '888', CLICK_SECRET_KEY: 'click-secret',
 });
 if (process.env.TEST_DATABASE_URL) process.env.DATABASE_URL = process.env.TEST_DATABASE_URL; else delete process.env.DATABASE_URL;

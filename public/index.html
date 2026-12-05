@@ -123,7 +123,7 @@ function authV(){const m=AUTHST.m;
 <label>Parol</label><input id="pw" type="password" autocomplete="current-password"><label class="ck"><input id="rm" type="checkbox" checked> Meni eslab qol</label><p id="er" class="rd"></p>
 <p class="mu" style="font-size:12px">Xodim bo'lsangiz, admin bergan ID va parol bilan kiring. Eski hisob bo'lsangiz, ID o'rniga telefon raqamingiz ham yaraydi.</p>
 <button class="bt" onclick="doLogin()">Kirish</button>
-<button class="g" style="width:100%;margin-top:8px" onclick="loginV(2)">Parolni unutdingizmi?</button>`;
+<button class="g" style="width:100%;margin-top:8px" onclick="loginV(2)">Parolni unutdingizmi?</button>${PLAT=='ios'?'':`<button class="g" style="width:100%;margin-top:8px" onclick="payIdV()">💳 Obuna uchun to'lov</button>`}`;
  else if(m==1)body=`<label>Ism / Do'kon nomi</label><input id="nm"><label>Telefon raqam</label><input id="ph" type="tel" placeholder="+998 90 123 45 67">
 <label>Parol</label><input id="pw" type="password" autocomplete="new-password"><p class="mu" style="font-size:12px">Telefon raqamingizga SMS kod yuboriladi. Ro'yxatdan o'tgach tizim sizga 6 xonali ID beradi.</p><p id="er" class="rd"></p>
 <button class="bt" id="b1" onclick="doRegStart()">Kod yuborish</button>
@@ -564,7 +564,7 @@ const homeV=()=>{homeV0();if(!sub)adSlot('home')},soldV=()=>{soldV0();adSlot('sa
 function meV(){const a=isA(),H=n=>hide?'••••••':fmt(n);let fin='';
  if(a){const cost=D.products.reduce((x,p)=>x+p.cost*p.qty,0),val=D.products.reduce((x,p)=>x+sp(p)*p.qty,0);
   fin=`<div class="bal"><div style="opacity:.8">Ombordagi summa</div><b>${H(cost)} so'm <button onclick="hide=!hide;meV()" style="font-size:22px">${hide?'🙈':'👁'}</button></b><div style="opacity:.8;margin-top:8px;font-size:13px">Sotilsa: ${H(val)} so'm</div></div>`}
- const M=a?[['👥','Xodimlar','staffV()'],['📜','Faoliyat tarixi','auditV()'],['📊','Excelga yuklash','csvV()'],['🛡','Xavfsizlik','secV()'],['⚙️','Sozlamalar','setV()'],['ℹ️','Ilova haqida','aboutV()']]:[['🛡','Xavfsizlik','secV()'],['⚙️','Sozlamalar','setV()'],['ℹ️','Ilova haqida','aboutV()']];
+ const M=a?[['💎','Tarif / Premium','planV()'],['👥','Xodimlar','staffV()'],['📜','Faoliyat tarixi','auditV()'],['📊','Excelga yuklash','csvV()'],['🛡','Xavfsizlik','secV()'],['⚙️','Sozlamalar','setV()'],['ℹ️','Ilova haqida','aboutV()']]:[['🛡','Xavfsizlik','secV()'],['⚙️','Sozlamalar','setV()'],['ℹ️','Ilova haqida','aboutV()']];
  if(PLAT=='web')M.splice(M.length-1,0,['📲','Ilovani yuklash','appV()']);
  V(`<div class="top">${av()}<div><b class="nm">${esc(U.name)}</b><div class="sb">${esc(U.uname)} · ${a?'ADMIN':'SOTUVCHI'}</div><div class="sb">ID: ${esc(U.loginId||'')}</div>${a&&SUB?`<div class="sb">💎 ${subLine(SUB)}</div>`:''}</div></div>${fin}
  ${M.map(m=>`<button class="card mi" onclick="PM=true;${m[2]}"><i>${m[0]}</i><b>${m[1]}</b><span class="mu">›</span></button>`).join('')}
