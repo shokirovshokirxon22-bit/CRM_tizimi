@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 class ApiError extends Error {
-  constructor(status, message, code) { super(message); this.status = status; if (code) this.code = code; }
+  constructor(status, message) { super(message); this.status = status; }
 }
 const h = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 const num = (v, { min = -Infinity, max = 1e15, def } = {}) => {

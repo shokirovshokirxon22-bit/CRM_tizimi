@@ -6,7 +6,7 @@ const { now } = require('./util');
 // Tarix faqat oxirgi 30 kun saqlanadi (AUDIT_RETENTION_DAYS bilan o'zgartiriladi, 0 = hech qachon o'chirmaslik)
 const RETENTION_DAYS = () => (process.env.AUDIT_RETENTION_DAYS === undefined || process.env.AUDIT_RETENTION_DAYS === '' ? 30 : +process.env.AUDIT_RETENTION_DAYS);
 
-// Muddati o'tgan yozuvlarni o'chiradi. Har kuni cron (src/reminders.js) chaqiradi; qo'shimcha ravishda yozuv qo'shilganda ham ba'zan.
+// Muddati o'tgan yozuvlarni o'chiradi. Har kuni xizmat vazifasi (src/maintenance.js) chaqiradi; qo'shimcha ravishda yozuv qo'shilganda ham ba'zan.
 async function purgeOld() {
   const days = RETENTION_DAYS();
   if (!(days > 0)) return 0;

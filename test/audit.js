@@ -115,7 +115,7 @@ const has = (list, action, re) => list.some((a) => a.action === action && (!re |
   const left = (await db('audit_log').where({ action: 'x.test' })).map((r) => r.summary).sort();
   ok("30 kundan eski yozuvlar (45 va 31 kunlik) o'chdi, 29 va 1 kunlik qoldi", del >= 2 && left.join() === 'yangi-1,yangi-29');
   await mk(60, 'eski-60');
-  const rr = await require('../src/reminders').run();
+  const rr = await require('../src/maintenance').run();
   ok("kunlik xizmat vazifasi (cron) ham eski tarixni tozalaydi", rr.purged >= 1 && !(await db('audit_log').where({ summary: 'eski-60' }).first()));
   process.env.AUDIT_RETENTION_DAYS = '0'; await mk(500, 'cheksiz');
   ok("AUDIT_RETENTION_DAYS=0 bo'lsa hech narsa o'chirilmaydi", (await purgeOld()) === 0 && !!(await db('audit_log').where({ summary: 'cheksiz' }).first()));
