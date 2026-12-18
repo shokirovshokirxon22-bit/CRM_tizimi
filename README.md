@@ -130,7 +130,7 @@ Cheklov: Vercel so'rov hajmi ~4.5 MB, shuning uchun juda katta eski zaxirani ko'
 
 ## Ilovani yuklash tugmalari
 
-Profil → «📲 Ilovani yuklash» (iOS va Android). Ilova do'konga chiqqach Vercel'da `IOS_APP_URL` va `ANDROID_APP_URL` ga to'liq havolani qo'ying va Redeploy qiling (kodni o'zgartirish shart emas). Bo'sh bo'lsa tugma «Ilova tez orada chiqadi» deydi. Ilovaning o'zida bu tugma ko'rinmaydi.
+Profil → «📲 Ilovani yuklash» (faqat Android). Tugma saytdagi `public/downloads/Mizan.apk` faylini yuklab beradi. Yangi versiya chiqsa shu faylni almashtirib, qayta deploy qiling. Google Play ga chiqsangiz `ANDROID_APP_URL` ga to'liq havolani yozing (u APK dan ustun turadi). Ilovaning o'zida bu tugma ko'rinmaydi.
 
 ## Bepul loyiha
 

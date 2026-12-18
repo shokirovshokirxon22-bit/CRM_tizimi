@@ -34,9 +34,10 @@ function createApp() {
   const smsLim = rateLimit({ windowMs: 15 * 60 * 1000, limit: +process.env.SMS_RATE_LIMIT || 10, standardHeaders: true, legacyHeaders: false, message: { error: "Juda ko'p urinish. Birozdan keyin qayta urinib ko'ring" } });
   ['/api/auth/register/start', '/api/auth/reset/start', '/api/auth/phone/start'].forEach((p) => app.use(p, smsLim));
  
-  // Ilovani yuklash havolalari (App Store / Google Play): ilova chiqqach shu env larni to'ldirasiz, kodni o'zgartirish shart emas
+  // Ilovani yuklash (faqat Android): ANDROID_APP_URL bo'lsa shu, bo'lmasa saytdagi /downloads/Mizan.apk
   const httpUrl = (v) => { try { const u = new URL(String(v || '')); return /^https?:$/.test(u.protocol) ? u.toString() : ''; } catch { return ''; } };
-  app.get('/api/app-links', (req, res) => res.set('Cache-Control', 'no-store').json({ ios: httpUrl(process.env.IOS_APP_URL), android: httpUrl(process.env.ANDROID_APP_URL) }));
+  const apkFile = path.join(__dirname, '..', 'public', 'downloads', 'Mizan.apk');
+  app.get('/api/app-links', (req, res) => res.set('Cache-Control', 'no-store').json({ android: httpUrl(process.env.ANDROID_APP_URL) || (require('fs').existsSync(apkFile) ? '/downloads/Mizan.apk' : '') }));
   // Kunlik xizmat vazifasi (eski faoliyat tarixini tozalash). Vercel Cron chaqiradi, CRON_SECRET bilan himoyalangan.
   app.get('/api/cron', require('./maintenance').cron);
 
